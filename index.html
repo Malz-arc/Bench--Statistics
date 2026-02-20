@@ -1,0 +1,73 @@
+<head>
+  <style>
+    * {
+      margin: 0;
+      box-sizing: border-box;
+    }
+    body {
+      height: 100vw;
+      width: 100vw;
+      background-color: #f0f0f0;
+    }
+    #benchmark {
+      display: flex;
+      flex-direction: column;
+      height: 200px;
+      background-color: #123456;
+      padding: 10px;
+      gap: 10px;
+      justify-content: center;
+    }
+    .benchmark-card {
+      display: flex;
+      width: 100%;
+      height: 32px;
+      background-color: aqua;
+      align-items: center;
+      padding: 1rem;
+    }
+    meter {
+      width: 100%;
+      border-radius: 0;
+    }
+  </style>
+</head>
+<body>
+  <div id="benchmark"></div>
+  <script>
+    const benchmark = document.getElementById("benchmark")
+    let highestScore
+    const dataset = [
+        {name: "object a", score: 100},
+        {name: "object b", score: 200},
+        {name: "object c", score: 300}
+    ]
+
+    function loadDataset() {
+        dataset.forEach(data => {
+            const benchmarkCard = document.createElement('div')
+            benchmarkCard.classList.add('benchmark-card')
+            benchmarkCard.innerHTML += 
+            `
+            <span class="name">${data.name}</span>
+            <meter value="${data.score}" max="${highestScore}"></meter>
+            `
+            benchmark.append(benchmarkCard)
+        })
+    }
+    window.onload = setHighestScore()
+    window.onload = loadDataset
+
+    function setHighestScore() {
+        let scores = []
+        dataset.forEach((data) => {
+            scores.push(data.score)
+        })
+        highestScore = highestNumber(scores)
+    }
+
+    function highestNumber(arr) {
+        return Math.max(...arr)
+    }
+  </script>
+</body>
