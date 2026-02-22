@@ -1,73 +1,194 @@
-<head>
-  <style>
-    * {
-      margin: 0;
-      box-sizing: border-box;
-    }
-    body {
-      height: 100vw;
-      width: 100vw;
-      background-color: #f0f0f0;
-    }
-    #benchmark {
-      display: flex;
-      flex-direction: column;
-      height: 200px;
-      background-color: #123456;
-      padding: 10px;
-      gap: 10px;
-      justify-content: center;
-    }
-    .benchmark-card {
-      display: flex;
-      width: 100%;
-      height: 32px;
-      background-color: aqua;
-      align-items: center;
-      padding: 1rem;
-    }
-    meter {
-      width: 100%;
-      border-radius: 0;
-    }
-  </style>
-</head>
-<body>
-  <div id="benchmark"></div>
-  <script>
-    const benchmark = document.getElementById("benchmark")
-    let highestScore
-    const dataset = [
-        {name: "object a", score: 100},
-        {name: "object b", score: 200},
-        {name: "object c", score: 300}
-    ]
+<html>
+  <head>
+    <style>
+      * {
+        margin: 0;
+        box-sizing: border-box;
+      }
+      @font-face {
+        font-family: "JetBrains Mono";
+        src: url(JetBrainsMono-Regular.ttf);
+      }
+      body {
+        display: flex;
+        flex-direction: column;
+        min-height: 100vw;
+        background-color: #e5e5e5;
+        font-family: JetBrains Mono;
+        color: #303030;
+        scrollbar-color: #888;
+        &::-webkit-scrollbar {
+          width: 0.7em;
+          background-color: transparent;
+        }
+        &::-webkit-scrollbar-track {
+          background-color: transparent;
+        }
+        &::-webkit-scrollbar-thumb {
+          background-color: #888;
+        }
+      }
+      #control-center {
+        display: flex;
+        padding: 2rem;
+        border-bottom: 1px solid #dbdbdb;
+        justify-content: center;
+      }
 
-    function loadDataset() {
-        dataset.forEach(data => {
-            const benchmarkCard = document.createElement('div')
-            benchmarkCard.classList.add('benchmark-card')
-            benchmarkCard.innerHTML += 
-            `
-            <span class="name">${data.name}</span>
-            <meter value="${data.score}" max="${highestScore}"></meter>
-            `
-            benchmark.append(benchmarkCard)
-        })
-    }
-    window.onload = setHighestScore()
-    window.onload = loadDataset
+      #benchmark {
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+      }
+      .benchmark-card {
+        display: flex;
+        width: 100%;
+        min-height: 64px;
+        padding: 1rem;
+        flex-direction: column;
+        border-bottom: 1.5px solid #dbdbdb;
+        & .name {
+          font-weight: bold;
+        }
+      }
+      meter {
+        width: 100%;
+        border: 0;
+        height: 30px;
+        -webkit-appearance: none;
+        appearance: none;
+        &::-webkit-meter-bar {
+          /* background: #3498db; */
+        }
+        &::-moz-meter-bar {
+          /* background: #3498db; */
+        }
+        &::-webkit-meter-optimum-value {
+          /* background-color: #3498db; */
+        }
+      }
+      .row {
+        display: flex;
+        justify-content: space-between;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="control-center">
+      <form>
+        <label for="sort-options">Sort by:</label>
+        <select id="sort-options" name="sort-options">
+          <option value="name">Name A-Z</option>
+          <option value="score">Score</option>
+          <option value="performance">Performance</option>
+          <option value="longetivity">Longetivity</option>
+        </select>
+      </form>
+    </div>
+    <div id="benchmark"></div>
+    <script>
+      const benchmark = document.getElementById("benchmark");
+      const sortOptions = document.getElementById("sort-options");
+      const dataset = [
+        {
+          category: "Samsung",
+          devices: [
+            { name: "Galaxy A52s", score: 30.1 },
+            { name: "Galaxy A54", score: 31.2 },
+            { name: "Galaxy S20 FE", score: 29.3 },
+            { name: "Galaxy A73", score: 28.4 },
+            { name: "Galaxy A53", score: 28.3 },
+            { name: "Galaxy A82", score: 27.7 },
+            { name: "Galaxy A34", score: 27.6 },
+            { name: "Galaxy S10+", score: 27.0 },
+            { name: "Galaxy Note 20", score: 27.0 },
+            { name: "Galaxy S10", score: 26.5 },
+            { name: "Galaxy S16", score: 17.2 },
+            { name: "Galaxy A15", score: 17.2 },
+            { name: "Galaxy A23 5G", score: 17.0 },
+            { name: "Galaxy A23 4G", score: 14.9 },
+            { name: "Galaxy A07 5G", score: 13.8 },
+            { name: "Galaxy A42", score: 11.1 },
+            { name: "Galaxy A07 4G", score: 9.5 },
+          ],
+        },
+      ];
+      let devices = [];
+      let max = highestScore();
+      let low = 10;
+      let optimum = 30;
+      let high = 20;
 
-    function setHighestScore() {
-        let scores = []
+      function loadDataset() {
+        dataset.forEach((data, index) => {
+          data.devices.forEach((device, index) => {
+            devices.push(data.devices[index]);
+          });
+        });
+        render(devices, max, low, optimum, high);
+        sortDevices(sortOptions.value)
+      }
+
+      window.onload = loadDataset;
+
+      function highestScore() {
+        const scores = [];
         dataset.forEach((data) => {
-            scores.push(data.score)
-        })
-        highestScore = highestNumber(scores)
-    }
+          const devices = data.devices;
+          devices.forEach((device) => {
+            scores.push(device.score);
+          });
+        });
+        return Math.max(...scores);
+      }
 
-    function highestNumber(arr) {
-        return Math.max(...arr)
-    }
-  </script>
-</body>
+      sortOptions.addEventListener("change", (option) => {
+        const value = option.target.value;
+        // devices = [];
+        sortDevices(value);
+      });
+
+      function sortDevices(value) {
+        if (value === "name") {
+          // Sort by name in ascending order
+          devices.sort((a, b) => {
+            const nameA = a.name.toUpperCase();
+            const nameB = b.name.toUpperCase();
+
+            if (nameA < nameB) {
+              return -1;
+            }
+            if (nameA > nameB) {
+              return 1;
+            }
+            return 0;
+          });
+        }
+        if (value === "score") {
+          devices.sort((a, b) => b.score - a.score);
+        }
+        render(devices, max, low, optimum, high);
+      }
+
+      function render(arr, max, low, optimum, high) {
+        benchmark.replaceChildren();
+        arr.forEach((data, index) => {
+          const benchmarkSection = document.createElement("div");
+          benchmarkSection.classList.add("benchmark-section");
+          benchmarkSection.id = `${data.category}`;
+
+          benchmarkSection.innerHTML += `
+            <div class="benchmark-card">
+            <div class="row"><div class="name">${data.name}</div><div class="score">${data.score}</div></div>
+            <meter value="${data.score}" min="0" max="${max}" low="${low}" optimum="${optimum}" high="${high}"></meter>
+            </div>
+            `;
+          if ((index = arr.length)) {
+            benchmark.append(benchmarkSection);
+          }
+        });
+        console.log("Page Rendered");
+      }
+    </script>
+  </body>
+</html>
